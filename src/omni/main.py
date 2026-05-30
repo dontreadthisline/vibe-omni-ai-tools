@@ -6,6 +6,7 @@ from omni.cli.tts import tts_app
 from omni.cli.vision import vision_app
 from omni.cli.image import image_app
 from omni.cli.serve import serve_app
+from omni.cli.config_cmd import config_app as cfg_app
 
 app = typer.Typer(
     name="omni",
@@ -34,6 +35,7 @@ app.add_typer(tts_app, name="tts")
 app.add_typer(vision_app, name="vision")
 app.add_typer(image_app, name="image")
 app.add_typer(serve_app, name="serve")
+app.add_typer(cfg_app, name="config")
 
 if __name__ == "__main__":
     app()
