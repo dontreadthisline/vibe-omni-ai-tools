@@ -24,25 +24,67 @@ A Python CLI that integrates five AI capabilities (ASR, TTS, LLM, Vision, Diffus
 
 ## Capability Matrix
 
-| Capability | Python Library | Local Service | Remote Protocol |
-|------------|---------------|---------------|-----------------|
-| ASR | faster-whisper, SenseVoice | Speaches | `/v1/audio/transcriptions` |
-| TTS | Kokoro, Piper, edge-tts | Speaches | `/v1/audio/speech` |
-| LLM | LiteLLM + custom provider abstraction | Ollama(always-on), vLLM, SGLang | `/v1/chat/completions`, Anthropic |
-| Vision | transformers | Ollama(always-on), vLLM | `/v1/chat/completions` (multimodal) |
-| Diffusion | diffusers | ComfyUI (AUR) | `/v1/images/generations` |
+每个能力支持多引擎切换，引擎分为三类：Python 库（本地直接调用）、本地服务（HTTP API）、远程 API。
+
+### ASR
+
+| Engine | Type | Protocol | Notes |
+|--------|------|----------|-------|
+| faster-whisper | Python lib | direct call | 4-10x Whisper, INT8 quant, multi-lang |
+| whisper.cpp | Python lib | direct call | CPU-first, GGML quantized |
+| SenseVoice | Python lib | direct call | Chinese CER<5%, emotion detection |
+| Speaches | local service | `/v1/audio/transcriptions` | OpenAI-compatible, wraps faster-whisper |
+| remote API | remote | `/v1/audio/transcriptions` | any OpenAI-compatible STT endpoint |
+
+### TTS
+
+| Engine | Type | Protocol | Notes |
+|--------|------|----------|-------|
+| Kokoro | Python lib | direct call | TTS Arena #1, 82M params, Apache 2.0 |
+| Piper | Python lib | direct call | Fastest CPU TTS, 0.015 RTF, 30+ langs |
+| edge-tts | Python lib | direct call | Free Azure voices, network required |
+| Speaches | local service | `/v1/audio/speech` | OpenAI-compatible, wraps Kokoro/Piper |
+| remote API | remote | `/v1/audio/speech` | any OpenAI-compatible TTS endpoint |
+
+### LLM
+
+| Engine | Type | Protocol | Notes |
+|--------|------|----------|-------|
+| Ollama | local service | `/v1/chat/completions` | Always-on, GGUF models |
+| vLLM | local service | `/v1/chat/completions` | On-demand, high throughput, safetensors |
+| SGLang | local service | `/v1/chat/completions` + Anthropic | On-demand, structured output, diffusion serving |
+| LiteLLM | local service | `/v1/chat/completions` | Multi-provider gateway, 100+ backends |
+| remote API | remote | `/v1/chat/completions` | any OpenAI-compatible LLM endpoint |
+
+### Vision
+
+| Engine | Type | Protocol | Notes |
+|--------|------|----------|-------|
+| Ollama | local service | `/v1/chat/completions` (multimodal) | llava, minicpm-v already pulled |
+| vLLM | local service | `/v1/chat/completions` (multimodal) | Qwen3-VL, InternVL3, multi-size |
+| SGLang | local service | `/v1/chat/completions` (multimodal) | VLM support |
+| transformers | Python lib | direct call | Qwen3-VL, InternVL3, direct model load |
+| remote API | remote | `/v1/chat/completions` (multimodal) | any OpenAI-compatible vision model |
+
+### Diffusion
+
+| Engine | Type | Protocol | Notes |
+|--------|------|----------|-------|
+| ComfyUI | local service | `/v1/images/generations` via JSON API | AUR package, workflow-based |
+| diffusers | Python lib | direct call | SD 3.5, FLUX, Qwen-Image pipelines |
+| remote API | remote | `/v1/images/generations` | any OpenAI-compatible image endpoint |
 
 ### Engine Selection Rationale
 
-**ASR**: faster-whisper is 4-10x faster than vanilla Whisper via CTranslate2 with INT8 quantization halving VRAM. SenseVoice supplements Chinese scenarios with emotion/audio-event detection.
+**ASR**: faster-whisper is the default for general multi-language use. SenseVoice for Chinese. whisper.cpp for CPU-only deployment. Speaches when a unified ASR+TTS service is desired. Remote API as fallback or for cloud quality.
 
-**TTS**: Kokoro-82M ranks #1 in TTS Arena, Apache 2.0, runs on ~2GB VRAM. Piper covers CPU/edge with 0.015 RTF. edge-tts provides free high-quality voices when internet is available. Speaches exposes both ASR and TTS as OpenAI-compatible endpoints.
+**TTS**: Kokoro is the default for quality and small footprint. Piper for CPU-only speed. edge-tts for free quick testing (network required). Speaches for unified voice service. Remote API for cloud quality voices.
 
-**LLM**: LiteLLM provides a unified gateway across 100+ providers. A custom provider abstraction handles local engine lifecycle awareness (e.g., knowing whether Ollama/vLLM/SGLang is running and routing accordingly).
+**LLM**: Ollama is the default local engine (always-on, zero-idle cost). vLLM for high-throughput production inference. SGLang when structured output or Anthropic API compatibility is needed. LiteLLM as unified gateway for multiple backends. Remote API as fallback.
 
-**Vision**: Qwen3-VL (Apache 2.0) offers multiple sizes from 2B to 235B with native vLLM support. InternVL3 covers document OCR. Ollama already has llava and minicpm-v pulled for quick local use.
+**Vision**: Ollama is the default (llava/minicpm-v already pulled). vLLM/SGLang for high-resolution multi-image serving. transformers for direct Python API without a server. Remote API for cloud vision models.
 
-**Diffusion**: SD 3.5 Large has the largest LoRA/ControlNet ecosystem. Qwen-Image-2512 (Apache 2.0) for Chinese text rendering. ComfyUI serves as the production inference server with JSON workflow API.
+**Diffusion**: diffusers is the default for simple single-image generation. ComfyUI for complex workflows with LoRA/ControlNet. Remote API for cloud image generation.
 
 ---
 
@@ -53,16 +95,17 @@ CLI Layer (Typer)
     │
 Capability Modules    asr / tts / llm / vision / diffusion
     │
-Engine Abstraction    Unified provider interface for local + remote
+Engine Abstraction    Unified provider interface, one protocol per capability
     │
-┌───────┴──────────┐
-│ Local            │    │ Remote               │
-│ Ollama           │    │ OpenAI-compatible     │
-│ vLLM             │    │ Anthropic             │
-│ SGLang           │    │ LiteLLM gateway       │
-│ ComfyUI          │    │                       │
-│ Speaches         │    │                       │
-└──────────────────┘    └───────────────────────┘
+┌───────────┴────────────────────────────────────────────┐
+│ Local Engines                                          │  Remote APIs
+│                                                        │
+│  ASR: faster-whisper, whisper.cpp, SenseVoice, Speaches│  OpenAI-compatible
+│  TTS: Kokoro, Piper, edge-tts, Speaches                │  Anthropic
+│  LLM: Ollama, vLLM, SGLang, LiteLLM                    │  Any OpenAI-compatible
+│  Vision: transformers, Ollama, vLLM, SGLang            │  endpoint
+│  Diffusion: diffusers, ComfyUI                         │
+└────────────────────────────────────────────────────────┘
 ```
 
 ### Layer Responsibilities
@@ -118,6 +161,28 @@ models:
   cache_dir: ~/.cache/omni/models
 
 engines:
+  asr:
+    default: faster-whisper
+    faster_whisper:
+      model: whisper-large-v3-turbo
+      device: cuda
+    whisper_cpp:
+      model_path: ~/models/ggml-large-v3.bin
+    sensevoice:
+      model: iic/SenseVoiceSmall
+    speaches:
+      base_url: http://localhost:8080/v1
+  tts:
+    default: kokoro
+    kokoro:
+      voice: af_heart
+      device: cuda
+    piper:
+      voice: en_US-lessac-medium
+    edge_tts:
+      voice: en-US-AriaNeural
+    speaches:
+      base_url: http://localhost:8080/v1
   llm:
     default: ollama
     ollama:
@@ -126,15 +191,28 @@ engines:
       base_url: http://localhost:8000/v1
     sglang:
       base_url: http://localhost:30000/v1
-  asr:
-    default: faster-whisper
-    model: whisper-large-v3-turbo
-  tts:
-    default: kokoro
-    voice: af_heart
+    litellm:
+      base_url: http://localhost:4000/v1
+  vision:
+    default: ollama
+    ollama:
+      base_url: http://localhost:11434/v1
+      model: llava
+    vllm:
+      base_url: http://localhost:8000/v1
+      model: Qwen/Qwen3-VL-8B-Instruct
+    sglang:
+      base_url: http://localhost:30000/v1
+    transformers:
+      model: Qwen/Qwen3-VL-8B-Instruct
+      device: cuda
   diffusion:
-    default: comfyui
-    base_url: http://localhost:8188
+    default: diffusers
+    diffusers:
+      model: stabilityai/stable-diffusion-3.5-large
+      device: cuda
+    comfyui:
+      base_url: http://localhost:8188
 
 remote:
   openai:
@@ -159,29 +237,44 @@ This affects all HuggingFace Hub downloads: faster-whisper models, Kokoro checkp
 ## CLI Commands
 
 ```
+# LLM
 omni chat "what is quantum computing?"
 omni chat --engine vllm --model qwen3 "hello"
+omni chat --engine sglang "用中文解释相对论"
 
+# Vision
 omni vision photo.jpg "describe this image"
-omni vision --model llava photo.jpg "what's in this?"
+omni vision --engine vllm --model Qwen3-VL-8B photo.jpg
+omni vision --engine transformers photo.jpg
 
+# ASR
 omni asr audio.wav
 omni asr audio.wav --engine sensevoice --lang zh
+omni asr audio.wav --engine whisper.cpp
+omni asr --engine speaches audio.wav
 
+# TTS
 omni tts "hello world" --output hello.wav
-omni tts "你好世界" --voice zh-CN --engine kokoro
+omni tts "你好世界" --engine kokoro --voice zh-CN
+omni tts "hello" --engine piper --voice en_US-lessac
+omni tts "hello" --engine edge-tts --voice en-US-AriaNeural
 
+# Diffusion
 omni image "a mountain lake at dawn"
 omni image "一只猫" --engine comfyui --model sdxl
+omni image --engine diffusers --model flux "a portrait"
 
+# Service management
 omni serve vllm start
 omni serve vllm stop
 omni serve sglang start
 omni serve comfyui start
 omni serve status
 
+# Config
 omni config show
 omni config set llm.default sglang
+omni config set asr.default sensevoice
 omni config set models.mirror https://modelscope.cn
 ```
 
@@ -218,13 +311,17 @@ omni config set models.mirror https://modelscope.cn
 | Package | Purpose |
 |---------|---------|
 | typer, rich | CLI framework |
-| faster-whisper | ASR engine |
-| kokoro | TTS engine |
-| diffusers | Diffusion model loading |
-| transformers | Vision model loading |
-| litellm | Multi-provider LLM gateway |
+| faster-whisper | ASR: CTranslate2-based Whisper |
+| pywhispercpp | ASR: whisper.cpp bindings |
+| funasr | ASR: SenseVoice |
+| kokoro | TTS: Kokoro-82M |
+| piper-tts | TTS: Piper |
+| edge-tts | TTS: edge-tts |
+| transformers | Vision: direct model inference |
+| diffusers | Diffusion: direct pipeline inference |
+| litellm | LLM: multi-provider gateway |
 | torch | Foundation (CUDA 13.2) |
-| httpx | HTTP client for remote APIs |
+| httpx | HTTP client for remote APIs and local services |
 | pyyaml | Config parsing |
 
 ### Existing Infrastructure
