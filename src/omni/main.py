@@ -4,6 +4,7 @@ from omni.cli.chat import chat_app
 from omni.cli.asr import asr_app
 from omni.cli.tts import tts_app
 from omni.cli.vision import vision_app
+from omni.cli.image import image_app
 
 app = typer.Typer(
     name="omni",
@@ -30,6 +31,7 @@ app.add_typer(chat_app, name="chat")
 app.add_typer(asr_app, name="asr")
 app.add_typer(tts_app, name="tts")
 app.add_typer(vision_app, name="vision")
+app.add_typer(image_app, name="image")
 
 if __name__ == "__main__":
     app()
