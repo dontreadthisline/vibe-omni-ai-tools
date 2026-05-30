@@ -1,6 +1,7 @@
 import typer
 
 from omni.cli.chat import chat_app
+from omni.cli.asr import asr_app
 
 app = typer.Typer(
     name="omni",
@@ -24,6 +25,7 @@ def callback(
 
 
 app.add_typer(chat_app, name="chat")
+app.add_typer(asr_app, name="asr")
 
 if __name__ == "__main__":
     app()
