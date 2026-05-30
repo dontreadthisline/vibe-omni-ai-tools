@@ -3,6 +3,7 @@ import typer
 from omni.cli.chat import chat_app
 from omni.cli.asr import asr_app
 from omni.cli.tts import tts_app
+from omni.cli.vision import vision_app
 
 app = typer.Typer(
     name="omni",
@@ -28,6 +29,7 @@ def callback(
 app.add_typer(chat_app, name="chat")
 app.add_typer(asr_app, name="asr")
 app.add_typer(tts_app, name="tts")
+app.add_typer(vision_app, name="vision")
 
 if __name__ == "__main__":
     app()
