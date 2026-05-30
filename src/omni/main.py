@@ -1,5 +1,7 @@
 import typer
 
+from omni.cli.chat import chat_app
+
 app = typer.Typer(
     name="omni",
     help="Unified AI CLI: ASR, TTS, LLM, Vision, Diffusion",
@@ -20,6 +22,8 @@ def callback(
     ctx.obj["output"] = output
     ctx.obj["config_path"] = config_path
 
+
+app.add_typer(chat_app, name="chat")
 
 if __name__ == "__main__":
     app()
