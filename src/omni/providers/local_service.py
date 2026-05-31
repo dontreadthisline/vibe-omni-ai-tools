@@ -23,6 +23,7 @@ class BaseLocalServiceProvider:
             self._client = OpenAI(
                 base_url=self._base_url,
                 api_key="not-needed",
+                max_retries=0,
                 http_client=httpx.Client(trust_env=False),
             )
         return self._client

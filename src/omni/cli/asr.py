@@ -11,7 +11,7 @@ asr_app = typer.Typer()
 def asr(
     ctx: typer.Context,
     audio_path: str = typer.Argument(..., help="Path to audio file"),
-    engine: str = typer.Option("faster-whisper", "--engine", "-e"),
+    engine: str = typer.Option("faster-whisper", "--engine", "-e", help="ASR engine: faster-whisper, transformers, speaches, remote"),
     lang: Optional[str] = typer.Option(None, "--lang", "-l", help="Language code"),
 ):
     config = load_config(ctx.obj.get("config_path"))

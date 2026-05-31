@@ -12,7 +12,7 @@ chat_app = typer.Typer()
 def chat(
     ctx: typer.Context,
     message: str = typer.Argument(..., help="Message to send"),
-    engine: str = typer.Option("ollama", "--engine", "-e", help="LLM engine: ollama, remote"),
+    engine: str = typer.Option("ollama", "--engine", "-e", help="LLM engine: ollama, vllm, sglang, litellm, remote"),
     model: Optional[str] = typer.Option(None, "--model", "-m", help="Model name override"),
     system: Optional[str] = typer.Option(None, "--system", "-s", help="System prompt"),
 ):

@@ -11,7 +11,7 @@ image_app = typer.Typer()
 def image(
     ctx: typer.Context,
     prompt: str = typer.Argument(..., help="Image generation prompt"),
-    engine: str = typer.Option("diffusers", "--engine", "-e"),
+    engine: str = typer.Option("diffusers", "--engine", "-e", help="Diffusion engine: diffusers, comfyui, remote"),
     model: Optional[str] = typer.Option(None, "--model", "-m", help="Model name override"),
     output: Optional[str] = typer.Option(None, "--output", "-o", help="Output file path"),
     seed: Optional[int] = typer.Option(None, "--seed", "-s", help="Random seed"),

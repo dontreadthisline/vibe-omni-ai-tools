@@ -11,7 +11,7 @@ tts_app = typer.Typer()
 def tts(
     ctx: typer.Context,
     text: str = typer.Argument(..., help="Text to synthesize"),
-    engine: str = typer.Option("kokoro", "--engine", "-e"),
+    engine: str = typer.Option("kokoro", "--engine", "-e", help="TTS engine: kokoro, transformers, speaches, remote"),
     voice: Optional[str] = typer.Option(None, "--voice", "-v", help="Voice name"),
     output: Optional[str] = typer.Option(None, "--output", "-o", help="Output file path"),
 ):

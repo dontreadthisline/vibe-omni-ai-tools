@@ -12,7 +12,7 @@ def vision(
     ctx: typer.Context,
     image_path: str = typer.Argument(..., help="Path to image file"),
     prompt: Optional[str] = typer.Argument(None, help="Question about the image"),
-    engine: str = typer.Option("ollama", "--engine", "-e"),
+    engine: str = typer.Option("ollama", "--engine", "-e", help="Vision engine: ollama, vllm, sglang, transformers, remote"),
     model: Optional[str] = typer.Option(None, "--model", "-m", help="Model name override"),
 ):
     config = load_config(ctx.obj.get("config_path"))
