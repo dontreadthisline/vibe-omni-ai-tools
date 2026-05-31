@@ -1,29 +1,22 @@
 import base64
 from pathlib import Path
 from typing import Optional
-from openai import OpenAI
-import httpx
 from omni.config import Config
-from omni.errors import ServiceUnavailableError
 from omni.providers.base import VisionProvider
+from omni.providers.local_service import BaseLocalServiceProvider
 from omni.types import VisionResult
 
 
-class OllamaVisionProvider(VisionProvider):
+class OllamaVisionProvider(BaseLocalServiceProvider, VisionProvider):
+    """Ollama vision via multimodal chat completions on port 11434."""
+
     def __init__(self, config: Config):
         cfg = config.engines.vision.ollama
-        base_url = cfg.get("base_url", "http://localhost:11434/v1")
+        super().__init__(cfg.get("base_url", "http://localhost:11434/v1"))
         self._model = cfg.get("model", "llava")
-        self._client = OpenAI(base_url=base_url, api_key="ollama")
 
     def analyze(self, image_path: str, prompt: Optional[str] = None, model: Optional[str] = None, **kwargs) -> VisionResult:
-        with open(image_path, "rb") as f:
-            img_b64 = base64.b64encode(f.read()).decode()
-
-        ext = Path(image_path).suffix.lstrip(".").lower()
-        mime_map = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
-        mime_type = mime_map.get(ext, "image/jpeg")
-
+        img_b64, mime_type = _encode_image(image_path)
         messages = [{
             "role": "user",
             "content": [
@@ -31,19 +24,21 @@ class OllamaVisionProvider(VisionProvider):
                 {"type": "text", "text": prompt or "Describe this image."},
             ],
         }]
-
-        try:
-            response = self._client.chat.completions.create(
-                model=model or self._model,
-                messages=messages,
-                max_tokens=kwargs.pop("max_tokens", 500),
-                **kwargs,
+        with self._handle_errors():
+            response = self.client.chat.completions.create(
+                model=model or self._model, messages=messages,
+                max_tokens=kwargs.pop("max_tokens", 500), **kwargs,
             )
-        except httpx.ConnectError:
-            raise ServiceUnavailableError("Cannot connect to Ollama for vision. Is the service running?")
-
         return VisionResult(
             description=response.choices[0].message.content or "",
             model=response.model,
             raw_response=response.model_dump(),
         )
+
+
+def _encode_image(image_path: str) -> tuple[str, str]:
+    with open(image_path, "rb") as f:
+        img_b64 = base64.b64encode(f.read()).decode()
+    ext = Path(image_path).suffix.lstrip(".").lower()
+    mime_map = {"jpg": "image/jpeg", "jpeg": "image/jpeg", "png": "image/png", "webp": "image/webp"}
+    return img_b64, mime_map.get(ext, "image/jpeg")

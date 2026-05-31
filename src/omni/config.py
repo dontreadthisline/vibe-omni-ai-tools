@@ -26,18 +26,25 @@ class LLMEngineConfig:
 class ASREngineConfig:
     default: str = "faster-whisper"
     faster_whisper: DotDict = field(default_factory=lambda: DotDict({"model": "whisper-large-v3-turbo", "device": "cuda"}))
+    transformers: DotDict = field(default_factory=lambda: DotDict({"model": "openai/whisper-large-v3", "device": "cuda"}))
+    speaches: DotDict = field(default_factory=lambda: DotDict({"base_url": "http://localhost:8080/v1"}))
 
 
 @dataclass
 class TTSEngineConfig:
     default: str = "kokoro"
     kokoro: DotDict = field(default_factory=lambda: DotDict({"voice": "af_heart", "device": "cuda"}))
+    transformers: DotDict = field(default_factory=lambda: DotDict({"model": "microsoft/speecht5_tts", "device": "cuda"}))
+    speaches: DotDict = field(default_factory=lambda: DotDict({"base_url": "http://localhost:8080/v1"}))
 
 
 @dataclass
 class VisionEngineConfig:
     default: str = "ollama"
     ollama: DotDict = field(default_factory=lambda: DotDict({"base_url": "http://localhost:11434/v1", "model": "llava"}))
+    vllm: DotDict = field(default_factory=lambda: DotDict({"base_url": "http://localhost:8000/v1", "model": "Qwen/Qwen3-VL-8B-Instruct"}))
+    sglang: DotDict = field(default_factory=lambda: DotDict({"base_url": "http://localhost:30000/v1", "model": ""}))
+    transformers: DotDict = field(default_factory=lambda: DotDict({"model": "Qwen/Qwen3-VL-8B-Instruct", "device": "cuda"}))
 
 
 @dataclass
@@ -94,6 +101,15 @@ def _resolve_env_vars(value):
     return value
 
 
+def _merge_engine_config(target, data, sub_keys):
+    """Merge engine config from YAML, updating default and each sub-engine key."""
+    if "default" in data:
+        target.default = data["default"]
+    for key in sub_keys:
+        if key in data:
+            getattr(target, key).update(data[key])
+
+
 def load_config(path: Optional[str] = None) -> Config:
     config = Config.default()
     config_path = path or os.path.expanduser("~/.config/omni/config.yaml")
@@ -107,26 +123,20 @@ def load_config(path: Optional[str] = None) -> Config:
         if "engines" in data:
             engines_data = data["engines"]
             if "llm" in engines_data:
-                config.engines.llm.default = engines_data["llm"].get("default", config.engines.llm.default)
-                for engine_name in ["ollama", "vllm", "sglang", "litellm"]:
-                    if engine_name in engines_data["llm"]:
-                        getattr(config.engines.llm, engine_name).update(engines_data["llm"][engine_name])
+                _merge_engine_config(config.engines.llm, engines_data["llm"],
+                    ["ollama", "vllm", "sglang", "litellm"])
             if "asr" in engines_data:
-                config.engines.asr.default = engines_data["asr"].get("default", config.engines.asr.default)
-                if "faster_whisper" in engines_data["asr"]:
-                    config.engines.asr.faster_whisper.update(engines_data["asr"]["faster_whisper"])
+                _merge_engine_config(config.engines.asr, engines_data["asr"],
+                    ["faster_whisper", "transformers", "speaches"])
             if "tts" in engines_data:
-                config.engines.tts.default = engines_data["tts"].get("default", config.engines.tts.default)
-                if "kokoro" in engines_data["tts"]:
-                    config.engines.tts.kokoro.update(engines_data["tts"]["kokoro"])
+                _merge_engine_config(config.engines.tts, engines_data["tts"],
+                    ["kokoro", "transformers", "speaches"])
             if "vision" in engines_data:
-                config.engines.vision.default = engines_data["vision"].get("default", config.engines.vision.default)
-                if "ollama" in engines_data["vision"]:
-                    config.engines.vision.ollama.update(engines_data["vision"]["ollama"])
+                _merge_engine_config(config.engines.vision, engines_data["vision"],
+                    ["ollama", "vllm", "sglang", "transformers"])
             if "diffusion" in engines_data:
-                config.engines.diffusion.default = engines_data["diffusion"].get("default", config.engines.diffusion.default)
-                if "diffusers" in engines_data["diffusion"]:
-                    config.engines.diffusion.diffusers.update(engines_data["diffusion"]["diffusers"])
+                _merge_engine_config(config.engines.diffusion, engines_data["diffusion"],
+                    ["diffusers", "comfyui"])
 
         if "remote" in data:
             for provider in ["openai", "anthropic"]:
