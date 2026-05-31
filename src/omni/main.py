@@ -1,3 +1,4 @@
+import sys
 import typer
 
 from omni.cli.chat import chat_app
@@ -7,6 +8,7 @@ from omni.cli.vision import vision_app
 from omni.cli.image import image_app
 from omni.cli.serve import serve_app
 from omni.cli.config_cmd import config_app as cfg_app
+from omni.errors import OmniError
 
 app = typer.Typer(
     name="omni",
@@ -37,5 +39,16 @@ app.add_typer(image_app, name="image")
 app.add_typer(serve_app, name="serve")
 app.add_typer(cfg_app, name="config")
 
+def main():
+    try:
+        app()
+    except OmniError as e:
+        typer.echo(f"Error: {e.message}", err=True)
+        sys.exit(e.exit_code)
+    except (FileNotFoundError, OSError) as e:
+        typer.echo(f"Error: {e}", err=True)
+        sys.exit(1)
+
+
 if __name__ == "__main__":
-    app()
+    main()

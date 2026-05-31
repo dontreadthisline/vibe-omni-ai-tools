@@ -17,7 +17,7 @@ dependencies = [
 ]
 
 [project.scripts]
-omni = "omni.main:app"
+omni = "omni.main:main"
 
 [build-system]
 requires = ["hatchling"]

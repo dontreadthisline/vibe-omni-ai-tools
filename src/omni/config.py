@@ -25,7 +25,7 @@ class LLMEngineConfig:
 @dataclass
 class ASREngineConfig:
     default: str = "faster-whisper"
-    faster_whisper: DotDict = field(default_factory=lambda: DotDict({"model": "whisper-large-v3-turbo", "device": "cuda"}))
+    faster_whisper: DotDict = field(default_factory=lambda: DotDict({"model": "large-v3-turbo", "device": "cuda"}))
     transformers: DotDict = field(default_factory=lambda: DotDict({"model": "openai/whisper-large-v3", "device": "cuda"}))
     speaches: DotDict = field(default_factory=lambda: DotDict({"base_url": "http://localhost:8080/v1"}))
 
