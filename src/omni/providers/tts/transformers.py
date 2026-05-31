@@ -22,8 +22,17 @@ class TransformersTTSProvider(BaseTransformersProvider, TTSProvider):
             cache_dir=config.models.cache_dir,
         )
 
+    def _get_speaker_embeddings(self):
+        import torch
+        model = self.pipeline.model
+        dim = getattr(model.config, "speaker_embedding_dim", 512)
+        return torch.randn(1, dim, device=model.device, dtype=model.dtype)
+
     def synthesize(self, text: str, voice: Optional[str] = None, output: Optional[str] = None, **kwargs) -> AudioResult:
-        result = self.pipeline(text, **kwargs)
+        forward_params = kwargs.pop("forward_params", {})
+        if "speaker_embeddings" not in forward_params:
+            forward_params["speaker_embeddings"] = self._get_speaker_embeddings()
+        result = self.pipeline(text, forward_params=forward_params, **kwargs)
         # HF TTS pipeline returns {"audio": np.ndarray, "sampling_rate": int}
         audio = result["audio"]
         sample_rate = result["sampling_rate"]

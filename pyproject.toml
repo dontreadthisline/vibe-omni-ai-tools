@@ -3,17 +3,22 @@ name = "vibe-omni-ai-tools"
 version = "0.1.0"
 description = "Unified AI CLI: ASR, TTS, LLM, Vision, Diffusion"
 readme = "README.md"
-requires-python = ">=3.14"
+requires-python = ">=3.13"
 dependencies = [
     "typer>=0.15",
     "rich>=13",
     "pyyaml>=6",
     "httpx>=0.28",
-    "openai>=1",
+    "openai>=2.20",
     "pydantic>=2",
     "faster-whisper>=1.2.1",
     "kokoro>=0.9.4",
     "diffusers>=0.37.1",
+    "click>=8.4.1",
+    "sentencepiece>=0.2.1",
+    "orjson>=3.11",
+    "backoff>=2.2.1",
+    "litellm[proxy]>=1.86.2",
 ]
 
 [project.scripts]

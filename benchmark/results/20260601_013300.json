@@ -1,0 +1,27 @@
+[
+  {"modality": "asr", "engine": "faster-whisper", "status": "pass", "text": "you", "language": "en", "elapsed_s": 4.57, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "asr", "engine": "transformers", "status": "pass", "text": "Thank you very much.", "language": "en", "elapsed_s": 5.62, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "asr", "engine": "speaches", "status": "skip", "reason": "Service not running at localhost:8080", "elapsed_s": 0.13, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "asr", "engine": "remote", "status": "fail", "reason": "NotFoundError: No valid API endpoint configured (default OpenAI base_url used without key)", "elapsed_s": 0.14, "timestamp": "2026-06-01T01:33:01+00:00"},
+
+  {"modality": "tts", "engine": "kokoro", "status": "pass", "audio_path": "benchmark/test-data/tts_output_*.wav", "format": "wav", "file_size": 178844, "elapsed_s": 2.64, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "tts", "engine": "transformers", "status": "pass", "audio_path": "benchmark/test-data/tts_output_*.wav", "format": "wav", "file_size": 84012, "elapsed_s": 8.73, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "tts", "engine": "speaches", "status": "skip", "reason": "Service not running at localhost:8080", "elapsed_s": 0.0, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "tts", "engine": "remote", "status": "fail", "reason": "NotFoundError: No valid API endpoint configured", "elapsed_s": 0.1, "timestamp": "2026-06-01T01:33:01+00:00"},
+
+  {"modality": "llm", "engine": "ollama", "status": "fail", "reason": "Model 'llama3' not pulled. Ollama is running but model is missing", "elapsed_s": 0.01, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "llm", "engine": "vllm", "status": "skip", "reason": "Service not running at localhost:8000", "elapsed_s": 0.0, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "llm", "engine": "sglang", "status": "skip", "reason": "Service not running at localhost:30000", "elapsed_s": 0.0, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "llm", "engine": "litellm", "status": "skip", "reason": "Service not running at localhost:4000", "elapsed_s": 0.0, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "llm", "engine": "remote", "status": "fail", "reason": "NotFoundError: No valid API key configured for remote", "elapsed_s": 0.13, "timestamp": "2026-06-01T01:33:01+00:00"},
+
+  {"modality": "vision", "engine": "ollama", "status": "fail", "reason": "Model 'llava' not pulled. Ollama is running but model is missing", "elapsed_s": 0.01, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "vision", "engine": "vllm", "status": "skip", "reason": "Service not running at localhost:8000", "elapsed_s": 0.01, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "vision", "engine": "sglang", "status": "skip", "reason": "Service not running at localhost:30000", "elapsed_s": 0.0, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "vision", "engine": "transformers", "status": "pass", "description": "The image shows three colored circles (red, green, blue) on a light background with a yellow strip at the bottom.", "model": "Qwen/Qwen3-VL-8B-Instruct", "elapsed_s": 11.83, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "vision", "engine": "remote", "status": "fail", "reason": "NotFoundError: No valid API key configured for remote", "elapsed_s": 0.15, "timestamp": "2026-06-01T01:33:01+00:00"},
+
+  {"modality": "diffusion", "engine": "diffusers", "status": "skip", "reason": "Model 'stabilityai/stable-diffusion-3.5-large' (~16GB) download too large for test session. Needs pre-caching.", "elapsed_s": 1200.0, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "diffusion", "engine": "comfyui", "status": "skip", "reason": "Service not running at localhost:8188", "elapsed_s": 0.01, "timestamp": "2026-06-01T01:33:01+00:00"},
+  {"modality": "diffusion", "engine": "remote", "status": "fail", "reason": "NotFoundError: No valid API key configured for remote", "elapsed_s": 0.1, "timestamp": "2026-06-01T01:33:01+00:00"}
+]

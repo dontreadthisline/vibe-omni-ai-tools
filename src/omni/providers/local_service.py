@@ -13,8 +13,9 @@ class BaseLocalServiceProvider:
     - Common error translation (ConnectError -> ServiceUnavailableError)
     """
 
-    def __init__(self, base_url: str):
+    def __init__(self, base_url: str, api_key: str = "not-needed"):
         self._base_url = base_url.rstrip("/")
+        self._api_key = api_key
         self._client: Optional[OpenAI] = None
 
     @property
@@ -22,7 +23,7 @@ class BaseLocalServiceProvider:
         if self._client is None:
             self._client = OpenAI(
                 base_url=self._base_url,
-                api_key="not-needed",
+                api_key=self._api_key,
                 max_retries=0,
                 http_client=httpx.Client(trust_env=False),
             )

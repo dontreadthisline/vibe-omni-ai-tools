@@ -17,9 +17,9 @@ class DiffusersProvider(DiffusionProvider):
     @property
     def pipeline(self):
         if self._pipeline is None:
-            from diffusers import StableDiffusion3Pipeline
+            from diffusers import AutoPipelineForText2Image
             import torch
-            self._pipeline = StableDiffusion3Pipeline.from_pretrained(
+            self._pipeline = AutoPipelineForText2Image.from_pretrained(
                 self._model_name,
                 torch_dtype=torch.float16 if self._device == "cuda" else torch.float32,
             )

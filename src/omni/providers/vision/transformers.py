@@ -8,7 +8,7 @@ from omni.types import VisionResult
 class TransformersVisionProvider(BaseTransformersProvider, VisionProvider):
     """Vision via any HuggingFace model supporting image-to-text pipeline."""
 
-    task = "image-to-text"
+    task = "image-text-to-text"
 
     def __init__(self, config: Config):
         cfg = config.engines.vision.transformers

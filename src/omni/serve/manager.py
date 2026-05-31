@@ -2,6 +2,7 @@ import enum
 import subprocess
 import signal
 import os
+import sys
 from typing import Optional, Dict
 import httpx
 
@@ -24,14 +25,14 @@ SERVICE_CONFIG = {
         "health_url": "http://localhost:8000/health",
         "health_method": "GET",
         "port": 8000,
-        "start_cmd": ["python", "-m", "vllm.entrypoints.openai.api_server"],
+        "start_cmd": [sys.executable, "-m", "vllm.entrypoints.openai.api_server"],
         "systemd_unit": None,
     },
     "sglang": {
         "health_url": "http://localhost:30000/health",
         "health_method": "GET",
         "port": 30000,
-        "start_cmd": ["python", "-m", "sglang.launch_server"],
+        "start_cmd": [sys.executable, "-m", "sglang.launch_server"],
         "systemd_unit": None,
     },
     "comfyui": {
